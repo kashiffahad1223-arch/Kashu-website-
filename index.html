@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Website</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #eef2ff;
+    }
+
+    .quiz-container {
+      width: 90%;
+      max-width: 650px;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+
+    #question {
+      font-size: 22px;
+      margin-bottom: 20px;
+      color: #222;
+    }
+
+    .option {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      text-align: left;
+      font-size: 16px;
+    }
+
+    .option:hover {
+      background: #f1f5ff;
+      border-color: #6366f1;
+    }
+
+    .option.correct {
+      background: #d1fae5;
+      border-color: #10b981;
+    }
+
+    .option.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    #nextBtn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: white;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    #nextBtn:hover {
+      background: #4338ca;
+    }
+
+    #progress {
+      margin-bottom: 15px;
+      color: #666;
+    }
+
+    #result {
+      text-align: center;
+      display: none;
+    }
+
+    #result h2 {
+      margin-bottom: 15px;
+    }
+
+    #restartBtn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="quiz-container">
+
+    <div id="quiz">
+
+      <h1>General Knowledge Quiz</h1>
+
+      <div id="progress"></div>
+
+      <div id="question"></div>
+
+      <div id="options"></div>
+
+      <button id="nextBtn">Next Question</button>
+
+    </div>
+
+    <div id="result">
+      <h1>Quiz Completed!</h1>
+      <h2 id="score"></h2>
+      <button id="restartBtn">Restart Quiz</button>
+    </div>
+
+  </div>
+
+
+  <script>
+
+    const questions = [
+
+      {
+        question: "What is the capital of Pakistan?",
+        options: [
+          "Lahore",
+          "Karachi",
+          "Islamabad",
+          "Peshawar"
+        ],
+        answer: 2
+      },
+
+      {
+        question: "Which planet is known as the Red Planet?",
+        options: [
+          "Earth",
+          "Mars",
+          "Jupiter",
+          "Venus"
+        ],
+        answer: 1
+      },
+
+      {
+        question: "How many continents are there?",
+        options: [
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        answer: 2
+      },
+
+      {
+        question: "What is 12 × 5?",
+        options: [
+          "50",
+          "60",
+          "70",
+          "80"
+        ],
+        answer: 1
+      },
+
+      {
+        question: "Which gas do humans need to breathe?",
+        options: [
+          "Carbon dioxide",
+          "Nitrogen",
+          "Oxygen",
+          "Hydrogen"
+        ],
+        answer: 2
+      }
+
+    ];
+
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+
+    const questionElement = document.getElementById("question");
+    const optionsElement = document.getElementById("options");
+    const nextButton = document.getElementById("nextBtn");
+    const progressElement = document.getElementById("progress");
+    const quizElement = document.getElementById("quiz");
+    const resultElement = document.getElementById("result");
+    const scoreElement = document.getElementById("score");
+    const restartButton = document.getElementById("restartBtn");
+
+
+    function loadQuestion() {
+
+      answered = false;
+
+      const q = questions[currentQuestion];
+
+      progressElement.textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+      questionElement.textContent = q.question;
+
+      optionsElement.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+        button.textContent = option;
+
+        button.onclick = () => selectAnswer(button, index);
+
+        optionsElement.appendChild(button);
+
+      });
+
+      nextButton.style.display = "none";
+    }
+
+
+    function selectAnswer(button, selectedIndex) {
+
+      if (answered) return;
+
+      answered = true;
+
+      const correctIndex = questions[currentQuestion].answer;
+
+      const allOptions =
+        document.querySelectorAll(".option");
+
+      allOptions.forEach((option, index) => {
+
+        if (index === correctIndex) {
+          option.classList.add("correct");
+        }
+
+      });
+
+
+      if (selectedIndex === correctIndex) {
+
+        score++;
+
+      } else {
+
+        button.classList.add("wrong");
+
+      }
+
+      nextButton.style.display = "block";
+    }
+
+
+    nextButton.addEventListener("click", () => {
+
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+
+        loadQuestion();
+
+      } else {
+
+        showResult();
+
+      }
+
+    });
+
+
+    function showResult() {
+
+      quizElement.style.display = "none";
+
+      resultElement.style.display = "block";
+
+      scoreElement.textContent =
+        `Your Score: ${score} / ${questions.length}`;
+
+    }
+
+
+    restartButton.addEventListener("click", () => {
+
+      currentQuestion = 0;
+      score = 0;
+
+      resultElement.style.display = "none";
+      quizElement.style.display = "block";
+
+      loadQuestion();
+
+    });
+
+
+    loadQuestion();
+
+  </script>
+
+</body>
+</html>
+h2>Question 3</h2>
+<p>Which is the largest ocean on Earth?</p>
+
+<input type="radio" name="q3"> Atlantic Ocean<br>
+<input type="radio" name="q3"> Indian Ocean<br>
+<input type="radio" name="q3"> Pacific Ocean<br>
+<input type="radio" name="q3"> Arctic Ocean
+
+
+<h2>Question 4</h2>
+<p>How many continents are there?</p>
+
+<input type="radio" name="q4"> 5<br>
+<input type="radio" name="q4"> 6<br>
+<input type="radio" name="q4"> 7<br>
+<input type="radio" name="q4"> 8
+
+
+<h2>Question 5</h2>
+<p>Which language is used to style HTML webpages?</p>
+
+<input type="radio" name="q5"> Python<br>
+<input type="radio" name="q5"> CSS<br>
+<input type="radio" name="q5"> Java<br>
+<input type="radio" name="q5"> C++
+
+
+<h2>Question 6</h2>
+<p>Which animal is commonly known as the "King of the Jungle"?</p>
+
+<input type="radio" name="q6"> Tiger<br>
+<input type="radio" name="q6"> Lion<br>
+<input type="radio" name="q6"> Elephant<br>
+<input type="radio" name="q6"> Leopard
+
+
+<h2>Question 7</h2>
+<p>What is the largest planet in our solar system?</p>
+
